@@ -1,0 +1,58 @@
+# Tests every push. On a version tag (v1.0.0, ...) it also builds Hopcart and
+# publishes a GitHub release with the download files.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests (including the safety scan)
+        run: npm test
+      - name: Build (fails if the safety scan finds anything)
+        run: npm run build
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: npm run build
+      - name: Check that the tag matches the extension's version
+        run: test "v$(node -p "require('./extension/manifest.json').version")" = "$GITHUB_REF_NAME"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            dist/hopcart-manual.zip "dist/hopcart-$v-manual.zip" "dist/hopcart-$v-chrome.zip" "dist/hopcart-$v-edge.zip" \
+            --title "Hopcart $v" --notes-file .github/release-notes.md

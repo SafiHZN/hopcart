@@ -1,0 +1,12 @@
+<!doctype html><html><head><title>Checkout in a scrolling modal</title>
+<style>body{margin:0;font:16px system-ui;height:100vh} .back{position:fixed;inset:0;background:rgba(0,0,0,.4)}
+.modal{position:fixed;left:50%;top:120px;transform:translateX(-50%);width:420px;height:260px;overflow:auto;background:#fff;padding:16px}
+label{display:block;margin-top:12px} input{width:320px;padding:6px}</style></head><body>
+<div class="back"></div>
+<div class="modal" role="dialog" aria-label="Checkout"><h2>Shipping</h2><form>
+<label for="email">Email</label><input id="email" name="email" type="email">
+<label for="a1">Street address</label><input id="a1" name="address1">
+<label for="city">City</label><input id="city" name="city">
+<label for="zip">ZIP code</label><input id="zip" name="zip">
+<label for="ph">Phone</label><input id="ph" name="phone" type="tel">
+</form></div></body></html>

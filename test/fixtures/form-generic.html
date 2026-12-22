@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Order form</title></head>
+<body>
+<form id="f">
+  <label>Full name <input name="fullname"></label>
+  <label for="e">E-mail</label><input id="e" name="contact">
+  <label for="s">Street address</label><input id="s" name="street">
+  <label for="c">Town / City</label><input id="c" name="town">
+  <label for="st">State/Province</label><input id="st" name="prov">
+  <label for="z">Postcode</label><input id="z" name="pc" maxlength="12">
+  <label for="co">Country</label><input id="co" name="ctry">
+  <label for="t">Telephone</label><input id="t" name="tel">
+  <label for="pw">Password</label><input id="pw" name="pw" type="password">
+  <label for="cn">Card number</label><input id="cn" name="cn">
+  <label for="cvv">CVV</label><input id="cvv" name="cvv">
+  <label for="gc">Gift card</label><input id="gc" name="gc">
+  <label for="un">Username</label><input id="un" name="un">
+  <label for="org">Company name</label><input id="org" name="org">
+  <div style="display:none"><label>Address <input name="hidden_addr"></label></div>
+  <input type="hidden" name="token" value="secret-token">
+  <label for="locked">City (locked)</label><input id="locked" name="city_locked" readonly>
+  <label for="dis">ZIP (disabled)</label><input id="dis" name="zip_disabled" disabled>
+  <button type="submit">Send</button>
+</form>
+</body>
+</html>

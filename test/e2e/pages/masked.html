@@ -1,0 +1,12 @@
+<!doctype html><html><head><title>Masked and decorated inputs</title>
+<style>body{margin:0;font:16px system-ui;padding:20px} label{display:block;margin-top:12px}
+.tel{position:relative;width:332px} .flag{position:absolute;left:1px;top:1px;bottom:1px;width:56px;background:#eee;border-right:1px solid #ccc}
+.tel input{width:250px;padding:6px 6px 6px 70px}
+.mask{position:relative;width:332px} .mask input{width:320px;padding:6px;color:transparent;caret-color:#000;background:transparent;border:0;position:relative;z-index:2}
+.mask .shown{position:absolute;inset:0;padding:6px;border:1px solid #888;pointer-events:none;z-index:1}
+.zoom{zoom:1.6}</style></head><body>
+<form>
+<label for="ph">Phone</label><div class="tel"><div class="flag">+44</div><input id="ph" name="phone" type="tel"></div>
+<label for="zip">ZIP code</label><div class="mask"><input id="zip" name="zip"><div class="shown">_____</div></div>
+<div class="zoom"><label for="city">City (zoomed)</label><input id="city" name="city"></div>
+</form></body></html>

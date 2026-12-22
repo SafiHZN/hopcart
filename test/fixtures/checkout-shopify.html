@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout - Test Store</title>
+<style>body{font:14px system-ui;margin:20px;max-width:640px} label{display:block;margin-top:8px} input,select{display:block;width:100%;padding:6px} iframe{width:100%;height:40px;border:1px solid #ccc}</style>
+</head>
+<body>
+<main>
+  <form id="checkout" action="/checkouts/cn/abc/process" method="post">
+    <section aria-label="Contact">
+      <h2>Contact</h2>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="shipping email">
+      <label><input type="checkbox" id="marketing" name="marketing_opt_in"> Email me with news and offers</label>
+    </section>
+    <section aria-label="Delivery">
+      <h2>Delivery</h2>
+      <label for="Select0">Country/Region</label>
+      <select id="Select0" name="countryCode" autocomplete="shipping country">
+        <option value="IL" selected>Israel</option>
+        <option value="US">United States</option>
+        <option value="DE">Germany</option>
+      </select>
+      <label for="TextField0">First name (optional)</label>
+      <input id="TextField0" name="firstName" autocomplete="shipping given-name">
+      <label for="TextField1">Last name</label>
+      <input id="TextField1" name="lastName" autocomplete="shipping family-name">
+      <label for="TextField2">Company (optional)</label>
+      <input id="TextField2" name="company" autocomplete="shipping organization">
+      <label for="TextField3">Address</label>
+      <input id="TextField3" name="address1" autocomplete="shipping address-line1">
+      <label for="TextField4">Apartment, suite, etc. (optional)</label>
+      <input id="TextField4" name="address2" autocomplete="shipping address-line2">
+      <label for="TextField5">City</label>
+      <input id="TextField5" name="city" autocomplete="shipping address-level2">
+      <label for="Select1">State</label>
+      <select id="Select1" name="zone" autocomplete="shipping address-level1">
+        <option value="">State</option>
+        <option value="CA">California</option>
+        <option value="NY">New York</option>
+      </select>
+      <label for="TextField6">ZIP code</label>
+      <input id="TextField6" name="postalCode" autocomplete="shipping postal-code">
+      <label for="TextField7">Phone</label>
+      <input id="TextField7" name="phone" type="tel" autocomplete="shipping tel">
+      <label><input type="checkbox" id="save_info" name="save_info"> Save this information for next time</label>
+    </section>
+    <section aria-label="Shipping method">
+      <h2>Shipping method</h2>
+      <label><input type="radio" id="ship_std" name="shipping" value="std" checked> Standard</label>
+      <label><input type="radio" id="ship_exp" name="shipping" value="exp"> Express</label>
+    </section>
+    <section aria-label="Payment">
+      <h2>Payment</h2>
+      <label for="number">Card number</label>
+      <input id="number" name="number" autocomplete="cc-number" inputmode="numeric">
+      <label for="expiry">Expiration date (MM / YY)</label>
+      <input id="expiry" name="expiry" autocomplete="cc-exp">
+      <label for="verification_value">Security code</label>
+      <input id="verification_value" name="verification_value" autocomplete="cc-csc">
+      <label for="name">Name on card</label>
+      <input id="name" name="name" autocomplete="cc-name">
+      <iframe title="Secure payment field" src="about:blank"></iframe>
+      <label><input type="checkbox" id="billing_same" name="billing_same" checked> Use shipping address as billing address</label>
+    </section>
+    <section id="billing" aria-label="Billing address" style="display:none">
+      <h2>Billing address</h2>
+      <input name="billingFirstName" autocomplete="billing given-name">
+      <input name="billingAddress1" autocomplete="billing address-line1">
+    </section>
+    <label for="reductions">Discount code or gift card</label>
+    <input id="reductions" name="reductions">
+    <button type="button" id="apply">Apply</button>
+    <button type="submit" id="pay">Pay now</button>
+  </form>
+</main>
+<script>
+  // Test instrumentation (runs only in the real-browser tests).
+  window.__events = [];
+  ['click', 'dblclick', 'submit', 'keydown', 'keyup', 'keypress', 'mousedown', 'mouseup', 'pointerdown', 'pointerup'].forEach(function (t) {
+    document.addEventListener(t, function (e) { window.__events.push(t + ':' + (e.target.id || e.target.name || e.target.tagName)); }, true);
+  });
+  window.__submitted = false;
+  document.getElementById('checkout').addEventListener('submit', function (e) { e.preventDefault(); window.__submitted = true; });
+  // A React-style value tracker on the address box: it only notices changes
+  // made the way real typing (or a well-behaved autofill) makes them.
+  (function () {
+    var el = document.getElementById('TextField3');
+    var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    var tracked = el.value;
+    Object.defineProperty(el, 'value', { configurable: true, get: function () { return d.get.call(this); }, set: function (v) { tracked = String(v); d.set.call(this, v); } });
+    window.__reactChanges = 0;
+    el.addEventListener('input', function () { if (el.value !== tracked) { tracked = el.value; window.__reactChanges++; } });
+  })();
+</script>
+</body>
+</html>

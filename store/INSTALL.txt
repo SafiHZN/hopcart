@@ -1,0 +1,40 @@
+HOPCART: HOW TO INSTALL IT BY HAND (CHROME OR EDGE)
+
+Use this if you got Hopcart as a download instead of from a store.
+
+1. Unzip this file. You'll get a folder called "hopcart".
+   Keep it somewhere it won't be deleted. The browser loads Hopcart from it.
+
+2. Open the extensions page:
+   - Chrome: type chrome://extensions in the address bar
+   - Edge:   type edge://extensions in the address bar
+
+3. Turn on "Developer mode" (a switch at the top right in Chrome,
+   or on the left in Edge).
+
+4. Click "Load unpacked" and choose the "hopcart" folder.
+
+5. Pin Hopcart: click the puzzle-piece icon in the toolbar, then the pin next
+   to Hopcart. Click the Hopcart icon to open it in the side panel.
+
+Your browser may show a message about developer-mode extensions when it
+starts. That's normal for anything installed this way.
+
+UPDATING: download the new version, replace the folder, then press the
+reload arrow on Hopcart's card on the extensions page. Your saved details stay.
+
+REMOVING: press "Remove" on Hopcart's card. Its saved data is deleted with it.
+
+WHAT HOPCART DOES
+- Saves items you choose into one list across stores.
+- Asks you planning questions (rules on your computer, or an AI you turn on).
+- Fills name, email, phone and address boxes at checkout, after you check
+  every value. Only the boxes you tick get filled.
+
+WHAT HOPCART NEVER DOES
+- Click buttons, tick boxes, press keys or submit forms
+- Place orders or pay, with Google Pay, cards or anything else
+- Read or type card numbers, passwords, security codes or discount codes
+- Open or change pages by itself
+- Send your name, email, phone or addresses to an AI
+- Send data to its makers (there's no Hopcart server)

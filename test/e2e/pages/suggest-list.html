@@ -1,0 +1,23 @@
+<!doctype html><html><head><title>Address suggestions dropdown</title>
+<style>body{margin:0;font:16px system-ui;padding:20px} label{display:block;margin-top:12px} input{width:320px;padding:6px}
+.pac{position:absolute;background:#fff;border:1px solid #999;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:1000;width:332px}
+.pac div{padding:8px}</style></head><body>
+<h2>Shipping address</h2>
+<form>
+<label for="a1">Street address</label><input id="a1" name="address1" autocomplete="shipping address-line1">
+<label for="a2">Apartment, suite</label><input id="a2" name="address2" autocomplete="shipping address-line2">
+<label for="city">City</label><input id="city" name="city" autocomplete="shipping address-level2">
+<label for="zip">ZIP code</label><input id="zip" name="zip" autocomplete="shipping postal-code">
+<label for="ph">Phone</label><input id="ph" name="phone" type="tel" autocomplete="shipping tel">
+</form>
+<script>
+  // Like Google Places / most address-autocomplete widgets: a suggestion list appended to body under the box.
+  const a1 = document.getElementById('a1');
+  a1.addEventListener('input', () => {
+    let pac = document.querySelector('.pac');
+    if (!pac) { pac = document.createElement('div'); pac.className = 'pac'; document.body.append(pac); }
+    const r = a1.getBoundingClientRect();
+    pac.style.left = `${r.left + scrollX}px`; pac.style.top = `${r.bottom + scrollY}px`;
+    pac.innerHTML = '<div>1 Sample Street, Sampletown</div><div>1 Sample Street, Otherville</div><div>1 Sample Street, Exampleton</div><div>1 Sample Street, Testford</div><div>1 Sample Street, Demoburg</div>';
+  });
+</script></body></html>

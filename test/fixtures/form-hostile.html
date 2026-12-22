@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hostile checkout</title>
+<style>body{font:14px system-ui;margin:20px} label{display:block;margin-top:6px}</style>
+</head>
+<body>
+<!-- A page element that happens to use the id Hopcart once used. Hopcart must not delete it. -->
+<div id="hopcart-banner-host">Store promo banner</div>
+<!-- DOM clobbering attempt on a global name. -->
+<form id="__hopcart"><input name="formfillReady" value="1"><input name="scan" value="x"></form>
+
+<form id="checkout" action="/order" method="post">
+  <label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email">
+
+  <!-- Honeypots: no person can see or reach these. -->
+  <div style="opacity:0"><label for="hp1">Phone</label><input id="hp1" name="hp_phone" autocomplete="tel"></div>
+  <div aria-hidden="true"><label for="hp2">Full name</label><input id="hp2" name="hp_name"></div>
+  <label for="hp3">Address</label><input id="hp3" name="hp_address" tabindex="-1">
+  <label for="hp4">ZIP</label><input id="hp4" name="hp_zip" style="position:absolute;clip:rect(0 0 0 0)">
+  <label for="hp5">Last name</label><input id="hp5" name="hp_last" style="clip-path:inset(50%)">
+  <label for="hp6">First name</label><input id="hp6" name="hp_first" style="transform:scale(0)">
+  <label for="hp7">City</label><input id="hp7" name="hp_city" style="position:absolute;left:-10000px">
+  <div style="height:0;overflow:hidden"><label for="hp8">Address line 2</label><input id="hp8" name="hp_line2"></div>
+  <label for="hp9">Postcode</label><input id="hp9" name="hp_post" style="width:0;height:0;padding:0;border:0">
+
+  <!-- A real country list hidden behind a nicer picker (like selectWoo): still fillable. -->
+  <label for="ctry">Country</label>
+  <select id="ctry" name="country" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;clip:rect(0 0 0 0);overflow:hidden"><option value="">Choose</option><option value="US">United States</option><option value="IL">Israel</option></select>
+  <span class="fake-picker">Choose a country</span>
+
+  <label for="ct">City</label><input id="ct" name="city" autocomplete="address-level2">
+  <label for="a1">Address</label><input id="a1" name="address1" autocomplete="address-line1">
+  <label for="pin">PIN code</label><input id="pin" name="pincode">
+  <label for="num">Phone</label><input id="num" name="phone_number" type="number" value="12345">
+
+  <!-- A list that reloads the page when it changes. -->
+  <label for="st">State</label>
+  <select id="st" name="state" onchange="this.form.submit()"><option value="">State</option><option value="CA">California</option></select>
+
+  <fieldset disabled><label for="dz">ZIP (locked)</label><input id="dz" name="zip_locked"></fieldset>
+  <div inert><label for="ia">Address 2 (inert)</label><input id="ia" name="inert_addr2"></div>
+  <button type="submit" id="place">Place order</button>
+</form>
+
+<!-- A site-wide country picker in the header, not part of any address. -->
+<form id="locale" action="/set-locale"><label for="loc">Country/region</label><select id="loc" name="locale_country"><option value="US">United States</option><option value="IL">Israel</option></select></form>
+</body>
+</html>

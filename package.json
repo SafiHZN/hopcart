@@ -1,0 +1,24 @@
+{
+  "name": "hopcart",
+  "version": "1.0.0",
+  "description": "Hopcart browser extension",
+  "scripts": {
+    "test": "node --test test/unit/*.test.mjs",
+    "build": "node tools/build.mjs",
+    "e2e": "node test/e2e/run.mjs",
+    "screenshots": "node tools/screenshots.mjs",
+    "scan": "node tools/safety-scan.mjs extension",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "axe-core": "^4.14.1",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "jsdom": "^26.1.0",
+    "playwright": "^1.63.0"
+  },
+  "type": "module",
+  "private": true
+}

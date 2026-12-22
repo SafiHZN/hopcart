@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout that tries to send itself</title>
+<style>body{font:14px system-ui;margin:20px} label{display:block;margin-top:6px}</style></head>
+<body>
+<!-- When the City box changes, this page asks the browser to send the form. -->
+<form id="checkout" action="/sent" method="get">
+  <label for="em">Email</label><input id="em" name="email" autocomplete="email">
+  <label for="nm">Full name</label><input id="nm" name="name" autocomplete="shipping name">
+  <label for="a1">Address</label><input id="a1" name="address1" autocomplete="shipping address-line1">
+  <label for="a2">Apartment, suite</label><input id="a2" name="address2" autocomplete="shipping address-line2">
+  <label for="ct">City</label><input id="ct" name="city" autocomplete="shipping address-level2">
+  <label for="zp">ZIP code</label><input id="zp" name="zip" autocomplete="shipping postal-code">
+  <button type="submit" id="place">Place order</button>
+</form>
+<script>
+  window.__attempts = 0;
+  window.addEventListener('submit', function () { window.__attempts++; }, true);
+  var f = document.getElementById('checkout');
+  document.getElementById('ct').addEventListener('change', function () { f.requestSubmit(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hopcart privacy policy</title>
+<meta name="claude:search" content="Privacy policy for the Hopcart browser extension. Explains that data stays on the user's computer, what is typed into store pages, what the optional AI receives, and how to delete everything. Plain one-column legal page.">
+<link rel="icon" href="img/icon.png">
+<meta name="description" content="How the Hopcart browser extension handles your information: it stays on your computer, with no server, accounts or tracking.">
+<link rel="canonical" href="https://safihzn.github.io/hopcart/privacy.html">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1413);--ink:light-dark(#0f1f1d,#e6f2f0);--muted:light-dark(#4b5e5b,#9fb5b1);--line:light-dark(#d6e6e3,#1d3532);--deep:#0b4f4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 70px}
+h1{font-size:36px;line-height:1.1;margin:0 0 6px}
+h2{font-size:21px;margin:34px 0 8px}
+p,li{color:var(--ink)}
+.muted{color:var(--muted)}
+a{color:var(--deep)}
+:root[data-theme=dark] a{color:#5eead4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) a{color:#5eead4}}
+.top{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:inherit;margin-bottom:26px}
+.top img{width:26px;height:26px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:light-dark(#f4fbf9,#0f1d1b)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <a class="top" href="index.html"><img src="img/icon.png" alt="">Hopcart</a>
+  <h1>Privacy policy</h1>
+  <p class="muted">Hopcart browser extension · Effective 22 December 2026</p>
+
+  <div class="box"><p><strong>In short:</strong> Hopcart keeps your information on your own computer. It has no server, no accounts, no analytics and no ads. It sends data only where you tell it to: into a store's checkout boxes that you approve, and, if you turn it on, to the AI service you choose, without your name, contact details or addresses.</p></div>
+
+  <h2>What Hopcart stores</h2>
+  <p>Only what you give it, saved in your browser's extension storage on your computer and not synced anywhere:</p>
+  <ul>
+    <li>Your name, email, phone, home address and forwarder addresses, if you enter them in Settings.</li>
+    <li>Items you add (name, options, price, quantity, link and store), your planning answers, and notes about orders you mark as placed.</li>
+    <li>An activity log of what Hopcart did.</li>
+    <li>An AI API key, only if you add one.</li>
+  </ul>
+
+  <h2>How Hopcart uses it</h2>
+  <p>To show your list and plan, to ask planning questions, and to fill contact and address boxes on checkout pages, only on sites you allow and only the boxes you tick.</p>
+
+  <h2>What leaves your computer</h2>
+  <ul>
+    <li><strong>Into store pages, when you approve it.</strong> Hopcart types your approved contact and address details into the store's checkout boxes. Once they're in its boxes, the store's page can read and save them right away, just as if you had typed them yourself.</li>
+    <li><strong>To an AI service, only if you turn one on.</strong> If you choose Google Gemini or Anthropic Claude and press "Ask AI", Hopcart sends that provider, using your key: item names, options, prices and quantities, the stores' web addresses (like store.com), your destination country, duty-free limit, target date, customs note, forwarder names and countries (not their addresses) and your planning answers. It never sends your name, email, phone or any address. The provider's own terms apply: <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>, <a href="https://www.anthropic.com/legal/privacy">Anthropic privacy policy</a>. The built-in browser AI runs on your computer.</li>
+    <li><strong>Product data from Shopify stores.</strong> When you press "Add item" on a Shopify store, Hopcart reads that product's public data from the same store.</li>
+  </ul>
+  <p>Hopcart does not send anything to its developer, and does not sell, rent or share your information with anyone.</p>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Storage:</strong> to save your list and settings on your computer.</li>
+    <li><strong>Side panel:</strong> Hopcart's screens live in the browser's side panel.</li>
+    <li><strong>Active tab and scripting:</strong> when you press a Hopcart button, it runs a small packaged helper in the tab you're on, to read product details or checkout boxes and fill the ones you ticked. The helpers can't click, submit or touch payment fields.</li>
+    <li><strong>Context menu:</strong> adds "Add this item to Hopcart" to the right-click menu.</li>
+    <li><strong>Site access:</strong> none at install. Hopcart asks for one site at a time (your browser shows the prompt) when you allow a store or an AI service. You can remove access anytime in Settings.</li>
+  </ul>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>See everything Hopcart stores: Settings → "See everything Hopcart stores".</li>
+    <li>Delete it all: Settings → "Delete everything". Uninstalling Hopcart also deletes its data.</li>
+    <li>Remove a site's access: Settings → "Sites Hopcart can read".</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>Hopcart is not directed at children under 13.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, this page will show the new version and date.</p>
+
+  <h2>Contact</h2>
+  <p id="contact">Questions about privacy: email <a href="mailto:hopcart.support@gmail.com">hopcart.support@gmail.com</a>, or open an issue at <a href="https://github.com/SafiHZN/hopcart/issues">github.com/SafiHZN/hopcart</a>. You can also read Hopcart's code there.</p>
+</main>
+</body>
+</html>

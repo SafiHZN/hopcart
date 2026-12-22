@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Midnight Static Signed Vinyl (Cover 2) – Test Store</title>
+<meta property="og:site_name" content="Test Store">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Test Store"},{"@type":"Product","name":"Midnight Static Signed Vinyl (Cover 2)","image":["https://cdn.example/vinyl.jpg"],"sku":"MS-V2","offers":{"@type":"Offer","price":"33.00","priceCurrency":"USD","availability":"https://schema.org/InStock"}}]}
+</script>
+</head>
+<body>
+<main>
+  <h1>Midnight Static Signed Vinyl (Cover 2)</h1>
+  <form action="/cart/add" method="post">
+    <label for="opt">Format</label>
+    <select id="opt" name="format"><option value="">Choose</option><option value="lp" selected>LP</option></select>
+    <button type="submit" id="add">Add to cart</button>
+  </form>
+</main>
+<script>
+  window.__events = [];
+  ['click', 'submit', 'keydown'].forEach(function (t) { document.addEventListener(t, function (e) { window.__events.push(t); }, true); });
+</script>
+</body>
+</html>

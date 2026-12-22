@@ -1,0 +1,7 @@
+<!doctype html><html><head><title>Countdown heading</title></head><body>
+<form><fieldset><legend id="lg">Shipping — reserved for 10:00</legend>
+<label for="email">Email</label><input id="email" name="email" type="email">
+<label for="city">City</label><input id="city" name="city">
+</fieldset></form>
+<script>let s = 600; setInterval(() => { s -= 1; document.getElementById('lg').textContent = `Shipping — reserved for ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);</script>
+</body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trap boxes and tricky real layouts</title>
+<style>
+  body { font: 14px system-ui; margin: 0; height: 100vh; overflow: hidden; }
+  .scroller { height: 100vh; overflow-y: auto; padding: 16px; box-sizing: border-box; }
+  .box { position: relative; width: 200px; height: 30px; overflow: hidden; }
+  .field { position: relative; margin: 14px 0; }
+  .float { position: absolute; left: 8px; top: 7px; font-size: 13px; color: #555; background: #fff; }
+  .wrap { border: 1px solid #999; border-radius: 6px; padding: 4px; display: inline-block; }
+  .wrap input { border: 0; background: transparent; outline: none; }
+  .modal { position: fixed; right: 16px; top: 16px; width: 280px; background: #fff; border: 1px solid #ccc; padding: 10px; }
+</style>
+</head>
+<body>
+<div class="scroller">
+  <form id="checkout" action="/order" method="post">
+    <!-- Real layouts that must stay fillable -->
+    <div class="field"><label class="float" for="em">Email</label><input id="em" name="email" type="email" style="width:280px;padding:7px"></div>
+    <div class="wrap"><label for="zp">ZIP code</label> <input id="zp" name="zip"></div>
+    <div style="height:1400px"></div>
+    <label for="ct">City</label><input id="ct" name="city">
+    <!-- Trap boxes from the second safety review -->
+    <input name="clip_right" aria-label="Phone" type="tel" style="clip-path:inset(0 100% 0 0)">
+    <input name="clip_poly" aria-label="Street address" style="clip-path:polygon(0 0,0 0,0 0)">
+    <div class="box"><input name="outside_box" aria-label="Postcode" style="position:absolute;left:400px;top:0"></div>
+    <input name="far_right" aria-label="Full name" style="position:absolute;left:12000px;top:10px">
+    <input name="covered" aria-label="Last name" style="position:absolute;left:10px;top:300px">
+    <div style="position:absolute;left:0;top:290px;width:400px;height:60px;background:#fff;z-index:5">Cover</div>
+    <input name="transparent" aria-label="First name" style="color:transparent;background:transparent;border:0;outline:0;caret-color:transparent">
+    <input name="tiny_scale" aria-label="Apartment" style="transform:scale(0.03)">
+  </form>
+</div>
+<div class="modal">
+  <form><label for="a1">Address</label><input id="a1" name="address1"><label for="rg">State</label><input id="rg" name="region"></form>
+</div>
+</body>
+</html>

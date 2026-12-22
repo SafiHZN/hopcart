@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout – Aurora Records</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#111827; background:#fff; }
+  header { padding:16px 40px; border-bottom:1px solid #e5e7eb; font-weight:800; letter-spacing:.18em; }
+  .wrap { display:grid; grid-template-columns: 1.25fr 1fr; min-height: calc(100vh - 56px); }
+  form { padding:26px 40px 60px; max-width:640px; margin-left:auto; width:100%; }
+  aside { background:#f9fafb; border-left:1px solid #e5e7eb; padding:30px 40px; }
+  h2 { font-size:18px; margin:18px 0 10px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .field { display:flex; flex-direction:column; margin-bottom:10px; }
+  .field label { font-size:12px; color:#6b7280; margin-bottom:3px; }
+  input, select { font:inherit; padding:10px 11px; border:1px solid #d1d5db; border-radius:8px; background:#fff; width:100%; }
+  .check { display:flex; gap:8px; align-items:center; font-size:14px; margin:6px 0; }
+  .check input { width:auto; }
+  .pay { border:1px solid #d1d5db; border-radius:10px; padding:12px; background:#fcfcfd; }
+  .pay .lock { font-size:12px; color:#6b7280; margin-bottom:8px; }
+  .btn { display:block; width:100%; padding:14px; margin-top:16px; font:inherit; font-weight:700; color:#fff; background:#111827; border:0; border-radius:10px; }
+  .line { display:flex; justify-content:space-between; margin:10px 0; }
+  .thumb { width:52px; height:52px; border-radius:8px; background: radial-gradient(circle at 50% 50%, #1e1b4b 0 55%, #0b0b10 56%); display:inline-block; vertical-align:middle; margin-right:10px; }
+  .total { border-top:1px solid #e5e7eb; padding-top:10px; font-weight:700; }
+</style>
+</head>
+<body>
+<header>AURORA RECORDS</header>
+<div class="wrap">
+  <form id="checkout" action="/checkouts/cn/demo/process" method="post">
+    <h2>Contact</h2>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="shipping email"></div>
+    <label class="check"><input type="checkbox" name="marketing"> Email me with news and offers</label>
+    <h2>Delivery</h2>
+    <div class="field"><label for="country">Country/Region</label>
+      <select id="country" name="countryCode" autocomplete="shipping country"><option value="IL" selected>Israel</option><option value="US">United States</option><option value="GB">United Kingdom</option></select></div>
+    <div class="grid">
+      <div class="field"><label for="fn">First name</label><input id="fn" name="firstName" autocomplete="shipping given-name"></div>
+      <div class="field"><label for="ln">Last name</label><input id="ln" name="lastName" autocomplete="shipping family-name"></div>
+    </div>
+    <div class="field"><label for="a1">Address</label><input id="a1" name="address1" autocomplete="shipping address-line1"></div>
+    <div class="field"><label for="a2">Apartment, suite, etc. (optional)</label><input id="a2" name="address2" autocomplete="shipping address-line2"></div>
+    <div class="grid">
+      <div class="field"><label for="city">City</label><input id="city" name="city" autocomplete="shipping address-level2"></div>
+      <div class="field"><label for="zone">State</label><select id="zone" name="zone" autocomplete="shipping address-level1"><option value="">State</option><option value="CA">California</option><option value="NY">New York</option><option value="TX">Texas</option></select></div>
+    </div>
+    <div class="grid">
+      <div class="field"><label for="zip">ZIP code</label><input id="zip" name="postalCode" autocomplete="shipping postal-code"></div>
+      <div class="field"><label for="tel">Phone</label><input id="tel" name="phone" type="tel" autocomplete="shipping tel"></div>
+    </div>
+    <h2>Payment</h2>
+    <div class="pay">
+      <div class="lock">All transactions are secure and encrypted.</div>
+      <div class="field"><label for="cc">Card number</label><input id="cc" name="number" autocomplete="cc-number"></div>
+      <div class="grid">
+        <div class="field"><label for="exp">Expiration date (MM / YY)</label><input id="exp" name="expiry" autocomplete="cc-exp"></div>
+        <div class="field"><label for="cvc">Security code</label><input id="cvc" name="verification_value" autocomplete="cc-csc"></div>
+      </div>
+      <div class="field"><label for="noc">Name on card</label><input id="noc" name="name" autocomplete="cc-name"></div>
+      <label class="check"><input type="checkbox" checked name="billing_same"> Use shipping address as billing address</label>
+    </div>
+    <button type="submit" class="btn">Pay now</button>
+  </form>
+  <aside>
+    <div class="line"><span><span class="thumb"></span>Midnight Static – Signed Vinyl</span><span>$33.00</span></div>
+    <div class="line"><span>Subtotal</span><span>$33.00</span></div>
+    <div class="line"><span>Shipping</span><span>Enter address</span></div>
+    <div class="line total"><span>Total</span><span>USD $33.00</span></div>
+  </aside>
+</div>
+</body>
+</html>

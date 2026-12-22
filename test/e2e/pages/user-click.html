@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout where you click Place order during the fill</title>
+<style>body{font:14px system-ui;margin:20px} label{display:block;margin-top:6px}</style></head>
+<body>
+<form id="checkout" action="/sent" method="get">
+  <label for="em">Email</label><input id="em" name="email" autocomplete="email">
+  <label for="fn">First name</label><input id="fn" name="first" autocomplete="shipping given-name">
+  <label for="ln">Last name</label><input id="ln" name="last" autocomplete="shipping family-name">
+  <label for="a1">Address</label><input id="a1" name="address1" autocomplete="shipping address-line1">
+  <label for="a2">Apartment, suite</label><input id="a2" name="address2" autocomplete="shipping address-line2">
+  <label for="ct">City</label><input id="ct" name="city" autocomplete="shipping address-level2">
+  <label for="zp">ZIP code</label><input id="zp" name="zip" autocomplete="shipping postal-code">
+  <label for="ph">Phone</label><input id="ph" name="phone" autocomplete="shipping tel">
+  <button type="submit" id="place">Place order</button>
+</form>
+<script>
+  // A slow page: each change takes a moment, like a store saving as you type.
+  for (const el of document.querySelectorAll('input')) el.addEventListener('change', function () { const t = performance.now(); while (performance.now() - t < 80) {} });
+</script>
+</body>
+</html>

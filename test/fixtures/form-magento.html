@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout</title></head>
+<body>
+<div id="shipping" class="checkout-shipping-address">
+  <div class="step-title">Shipping Address</div>
+  <form id="co-shipping-form">
+    <div class="field"><label for="m-email">Email Address</label><input id="m-email" name="username" type="email"></div>
+    <div class="field"><label for="m-title">Title</label><select id="m-title" name="prefix"><option value="">-</option><option>Mr</option><option>Ms</option></select></div>
+    <div class="field"><label for="m-first">First Name</label><input id="m-first" name="firstname"></div>
+    <div class="field"><label for="m-last">Last Name</label><input id="m-last" name="lastname"></div>
+    <fieldset class="field street"><legend>Street Address</legend>
+      <input id="m-s0" name="street[0]" aria-label="Street Address: Line 1">
+      <input id="m-s1" name="street[1]" aria-label="Street Address: Line 2">
+    </fieldset>
+    <div class="field"><label for="m-country">Country</label><select id="m-country" name="country_id"><option value="">Please select</option><option value="US">United States</option><option value="IL">Israel</option></select></div>
+    <div class="field"><label for="m-region">State/Province</label><select id="m-region" name="region_id"><option value="">Please select a region, state or province.</option><option value="12">California</option><option value="43">New York</option></select></div>
+    <div class="field"><label for="m-city">City</label><input id="m-city" name="city"></div>
+    <div class="field"><label for="m-zip">Zip/Postal Code</label><input id="m-zip" name="postcode"></div>
+    <div class="field"><label for="m-cc">Country code</label><select id="m-cc" name="telephone_country_code"><option value="+1">+1</option><option value="+972">+972</option></select></div>
+    <div class="field"><label for="m-tel">Phone Number</label><input id="m-tel" name="telephone" type="tel"></div>
+  </form>
+</div>
+</body>
+</html>

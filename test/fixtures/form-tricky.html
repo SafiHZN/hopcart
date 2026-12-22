@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tricky form</title></head>
+<body>
+<form>
+  <label>Country <select name="c1"><option value="">Pick one</option><option value="US">United States</option><option value="GB">United Kingdom</option></select></label>
+  <label>Card holder <input name="holder"></label>
+  <span id="lbl1">Address line 2</span><input aria-labelledby="lbl1" name="x2">
+  <input name="ship_zip" placeholder="ZIP">
+  <input name="promo" placeholder="Promo code">
+  <input name="phone_country_code" placeholder="Phone country code">
+  <input type="number" name="qty" value="1">
+  <label for="first">First</label><input id="first" name="first">
+  <input name="addr_search" type="search" placeholder="Search address">
+  <input name="search" type="search" placeholder="Search products">
+  <textarea name="notes">Order notes</textarea>
+  <textarea name="street_address" autocomplete="street-address"></textarea>
+  <input name="otp" autocomplete="one-time-code">
+  <input name="login" autocomplete="username webauthn">
+  <input name="ccnumber">
+  <input name="cardExpiryMonth">
+  <label>Sign me up <input type="checkbox" name="newsletter"></label>
+  <input type="email" name="mail_confirm" placeholder="Confirm email">
+</form>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout – Woo Test Shop</title></head>
+<body>
+<form name="checkout" class="checkout woocommerce-checkout" method="post" action="/checkout/">
+  <div class="woocommerce-billing-fields">
+    <h3>Billing details</h3>
+    <p><label for="billing_first_name">First name *</label><input type="text" name="billing_first_name" id="billing_first_name" autocomplete="given-name"></p>
+    <p><label for="billing_last_name">Last name *</label><input type="text" name="billing_last_name" id="billing_last_name" autocomplete="family-name"></p>
+    <p><label for="billing_company">Company name (optional)</label><input type="text" name="billing_company" id="billing_company" autocomplete="organization"></p>
+    <p><label for="billing_country">Country / Region *</label>
+      <select name="billing_country" id="billing_country" autocomplete="country"><option value="">Select a country / region…</option><option value="IL">Israel</option><option value="US">United States (US)</option></select></p>
+    <p><label for="billing_address_1">Street address *</label><input type="text" name="billing_address_1" id="billing_address_1" placeholder="House number and street name" autocomplete="address-line1"></p>
+    <p><label for="billing_address_2">Apartment, suite, unit, etc. (optional)</label><input type="text" name="billing_address_2" id="billing_address_2" autocomplete="address-line2"></p>
+    <p><label for="billing_city">Town / City *</label><input type="text" name="billing_city" id="billing_city" autocomplete="address-level2"></p>
+    <p><label for="billing_postcode">Postcode / ZIP *</label><input type="text" name="billing_postcode" id="billing_postcode" autocomplete="postal-code"></p>
+    <p><label for="billing_phone">Phone *</label><input type="tel" name="billing_phone" id="billing_phone" autocomplete="tel"></p>
+    <p><label for="billing_email">Email address *</label><input type="email" name="billing_email" id="billing_email" autocomplete="email"></p>
+  </div>
+  <h3 id="ship-to-different-address"><label><input id="ship-to-different-address-checkbox" type="checkbox" name="ship_to_different_address" value="1"> Ship to a different address?</label></h3>
+  <div class="shipping_address" style="display:none">
+    <p><label for="shipping_first_name">First name *</label><input type="text" name="shipping_first_name" id="shipping_first_name" autocomplete="given-name"></p>
+    <p><label for="shipping_address_1">Street address *</label><input type="text" name="shipping_address_1" id="shipping_address_1" autocomplete="address-line1"></p>
+  </div>
+  <div id="payment">
+    <ul><li><input id="payment_method_stripe" type="radio" name="payment_method" value="stripe" checked><label for="payment_method_stripe">Credit Card (Stripe)</label></li></ul>
+    <iframe title="Secure card payment input frame" src="about:blank"></iframe>
+    <p><label for="coupon_code">Coupon code</label><input type="text" name="coupon_code" id="coupon_code"></p>
+    <button type="submit" id="place_order" name="woocommerce_checkout_place_order">Place order</button>
+  </div>
+</form>
+</body>
+</html>
