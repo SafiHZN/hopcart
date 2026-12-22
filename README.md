@@ -53,7 +53,7 @@ npm run e2e               # real-browser test of dist/hopcart-test (run the buil
 npm run screenshots       # store listing images from fictional demo stores (run the build first)
 ```
 
-To release a new version, raise `version` in `extension/manifest.json`, update `.github/release-notes.md`, and push a matching tag (for example `git tag v1.0.1 && git push origin v1.0.1`). The workflow tests, builds and publishes the release with the download files.
+To release a new version, raise `version` in `extension/manifest.json`, update `.github/release-notes.md`, and push to `main`. The workflow tests and builds Hopcart, then publishes release `v<version>` with the download files, once per version.
 
 ## Layout
 
@@ -64,7 +64,7 @@ To release a new version, raise `version` in `extension/manifest.json`, update `
 | `test/` | Unit tests (jsdom), the real-browser test, test pages and demo stores |
 | `store/` | Store listing text, images and manual-install instructions |
 | `docs/` | The website and privacy policy (GitHub Pages) |
-| `.github/` | Tests on every push; on a version tag, builds and publishes the release |
+| `.github/` | Tests on every push; publishes a release when `main` has a new version |
 
 ## License
 

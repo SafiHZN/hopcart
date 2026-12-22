@@ -1,11 +1,11 @@
-# Tests every push. On a version tag (v1.0.0, ...) it also builds Hopcart and
-# publishes a GitHub release with the download files.
+# Tests every push. On main, when extension/manifest.json has a version that
+# hasn't been released yet, it also builds Hopcart and publishes a GitHub
+# release (tag v<version>) with the download files.
 name: CI
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
         run: npm run build
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -46,13 +46,15 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - run: npm run build
-      - name: Check that the tag matches the extension's version
-        run: test "v$(node -p "require('./extension/manifest.json').version")" = "$GITHUB_REF_NAME"
-      - name: Publish the release
+      - name: Publish a release for this version, if there isn't one yet
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" \
+          v="$(node -p "require('./extension/manifest.json').version")"
+          if [ -n "$(gh release list --limit 200 --json tagName --jq ".[] | select(.tagName == \"v$v\") | .tagName")" ]; then
+            echo "v$v is already released."
+            exit 0
+          fi
+          gh release create "v$v" \
             dist/hopcart-manual.zip "dist/hopcart-$v-manual.zip" "dist/hopcart-$v-chrome.zip" "dist/hopcart-$v-edge.zip" \
-            --title "Hopcart $v" --notes-file .github/release-notes.md
+            --target "$GITHUB_SHA" --title "Hopcart $v" --notes-file .github/release-notes.md
