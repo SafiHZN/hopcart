@@ -13,6 +13,8 @@ import { h, clear, inputRow, textareaRow, selectRow, btn, icon, statusLine } fro
 import { TEST_MODE } from './lib/flags.js';
 
 const VERSION = chrome.runtime.getManifest().version;
+// Shown as text: the panel has no links out, and the safety scan keeps it that way.
+const PRIVACY_URL = `${chrome.runtime.getManifest().homepage_url}privacy.html`;
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'ILS', 'CAD', 'AUD', 'JPY', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'NZD', 'KRW', 'INR', 'HKD', 'SGD', 'MXN', 'BRL'];
@@ -376,6 +378,37 @@ function safetyContent() {
   );
 }
 
+/**
+ * What Hopcart saves and where it goes. Shown before setup, because the stores'
+ * rules want people told inside the extension, and to agree, before it handles
+ * their data. Keep it in step with docs/privacy.html.
+ */
+function dataContent() {
+  return h(
+    'div',
+    {},
+    h('h2', { text: 'What Hopcart saves' }),
+    h('p', { class: 'muted', text: 'Only in this browser, on your computer:' }),
+    h(
+      'ul',
+      { class: 'plain' },
+      statusLine('info', 'Your name, email, phone and addresses, if you enter them. Used to fill the checkout boxes you tick.'),
+      statusLine('info', 'Items you add, with their prices, links and stores, plus your planning answers and orders you mark as placed. Used for your list and plan.'),
+      statusLine('info', 'A log of what Hopcart did and on which store, so you can check it.'),
+      statusLine('info', 'An AI key, if you add one. Used only to contact that AI.')
+    ),
+    h('h2', { text: 'Where it goes' }),
+    h(
+      'ul',
+      { class: 'plain' },
+      statusLine('info', 'To a store: only the values you tick, typed into its checkout boxes.'),
+      statusLine('info', "To an online AI: only if you turn one on and press \"Ask AI\". It gets your items, their stores and your planning details, never your name, contact details or addresses."),
+      statusLine('ok', "To Hopcart's makers: nothing.")
+    ),
+    h('p', { class: 'small', text: `You can see or delete all of it in Settings. Privacy policy: ${PRIVACY_URL}` })
+  );
+}
+
 function viewOnboarding() {
   return h(
     'section',
@@ -384,11 +417,12 @@ function viewOnboarding() {
     h('h1', { text: 'Before you start' }),
     h('p', { text: "Hopcart helps you buy from online stores that don't ship to your country, usually through a package forwarder. You stay in charge of every step." }),
     h('div', { class: 'card safe' }, safetyContent()),
+    h('div', { class: 'card' }, dataContent()),
     pinTip(),
-    h('div', { class: 'actions' }, btn('I understand. Set up my details', async () => {
+    h('div', { class: 'actions' }, btn('I agree. Set up my details', async () => {
       S.onboarded = true;
       ui.tab = 'settings';
-      logActivity(S, 'setup', 'You read how Hopcart works and started setup.');
+      logActivity(S, 'setup', 'You read how Hopcart works and what it saves, agreed, and started setup.');
       await persist('onboarded', 'activity');
       render();
     }, { kind: 'primary' }))

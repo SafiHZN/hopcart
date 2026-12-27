@@ -77,8 +77,11 @@ Hopcart helps shoppers buy from online stores that don't ship to their country. 
 **Data usage: tick these types**
 
 - **Personally identifiable information.** Name, email, phone and addresses the user types into Settings. Stored only on their computer and used only to fill checkout boxes they approve. Never sent to the developer or to an AI.
-- **Website content.** Product names, options and prices from pages the user adds, and those stores' web addresses. Stored on their computer. If the user turns on an online AI, these are sent to that provider when they press "Ask AI".
+- **Web history.** Only the links of products the user adds, and the store and time of things done with Hopcart (the Activity tab). Hopcart never records other pages. Google counts web addresses a user interacts with as browsing activity, so tick this. If the user turns on an online AI, the stores' web addresses (not product links) are sent to that provider when they press "Ask AI".
+- **Website content.** Product names, options and prices from pages the user adds. Stored on their computer. If the user turns on an online AI, these are sent to that provider when they press "Ask AI".
 - **Authentication information.** The user's own AI API key (optional). Stored on their computer and sent only to that AI provider.
+
+Leave "I do not collect any user data" unticked. Google counts data that stays on the user's computer.
 
 **Certify all three:**
 - I do not sell or transfer user data to third parties, outside of the approved use cases.

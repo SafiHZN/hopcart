@@ -121,8 +121,12 @@ try {
     await panel.getByText(t).first().waitFor();
   }
   await panel.screenshot({ path: path.join(SHOTS, 'panel-onboarding.png'), fullPage: false });
-  await panel.getByRole('button', { name: 'I understand. Set up my details' }).click();
-  ok('onboarding shows the never-do list first');
+  await panel.getByRole('heading', { name: 'What Hopcart saves' }).waitFor();
+  await panel.getByText('https://safihzn.github.io/hopcart/privacy.html').waitFor();
+  await a11y('onboarding');
+  assert.deepEqual(await panel.evaluate(() => chrome.storage.local.get(null)), {}, 'nothing is saved before you agree');
+  await panel.getByRole('button', { name: 'I agree. Set up my details' }).click();
+  ok('onboarding shows the never-do list and what is saved, and saves nothing until you agree');
 
   // Settings, through the real form.
   await panel.getByLabel('First name').fill('Noa');
