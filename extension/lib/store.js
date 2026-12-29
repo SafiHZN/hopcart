@@ -28,7 +28,7 @@ export function defaultState() {
       },
     },
     cart: [],
-    plan: { answers: {}, shipTo: {}, billing: {}, combine: '', aiQuestions: [], aiAt: 0 },
+    plan: { answers: {}, shipTo: {}, billing: {}, combine: '', aiQuestions: [], aiAt: 0, picker: {} },
     orders: [],
     activity: [],
   };
@@ -55,7 +55,7 @@ export function mergeDefaults(raw) {
   for (const k of ['profile', 'home']) {
     for (const f of Object.keys(d[k])) if (typeof out[k][f] !== 'string') out[k][f] = '';
   }
-  for (const k of ['answers', 'shipTo', 'billing']) {
+  for (const k of ['answers', 'shipTo', 'billing', 'picker']) {
     if (!isPlainObject(out.plan[k])) out.plan[k] = {};
   }
   if (!Array.isArray(out.plan.aiQuestions)) out.plan.aiQuestions = [];

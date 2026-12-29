@@ -51,6 +51,8 @@ if (problems.length) fail(problems, 'store build');
 const test = path.join(DIST, 'hopcart-test');
 copyDir(SRC, test);
 fs.writeFileSync(path.join(test, 'lib/flags.js'), 'export const TEST_MODE = true;\n');
+// Made-up forwarders, so tests don't depend on real companies' prices.
+fs.copyFileSync(path.join(ROOT, 'test/fixtures/forwarder-facts.js'), path.join(test, 'lib/forwarder-facts.js'));
 const tm = JSON.parse(fs.readFileSync(path.join(test, 'manifest.json'), 'utf8'));
 tm.name = `${tm.name} (TEST BUILD)`.slice(0, 75);
 tm.host_permissions = ['http://127.0.0.1/*', 'http://*.test/*'];
