@@ -5,10 +5,12 @@
 import { loadState, saveKeys, logActivity, updateActivity, closeStalePending, wipeAll, redactedForExport, mergeDefaults } from './lib/store.js';
 import { storesInCart, buildNotes, addressLine, forwarderShortLabel } from './lib/rules.js';
 import { allQuestions, applyAnswer, destinationFor, billingFor, checklistFor, declarationLines, effectText, undoAnswers } from './lib/plan.js';
-import { PROVIDERS, askAI, testProvider, buildRequest } from './lib/ai.js';
+import { PROVIDERS, askAI, testProvider, buildRequest, buildLiveRequest, askLivePrices, liveStatus } from './lib/ai.js';
+import { FACTS } from './lib/forwarder-facts.js';
+import { WEIGHTS, routeFacts, pickerContext, compareForwarders, feeText } from './lib/picker.js';
 import { proposeFills, fillsFromRows, approvedStillMatch, KIND_LABELS, SECTION_LABELS } from './lib/fill-plan.js';
 import { COUNTRIES, countryName } from './lib/countries.js';
-import { uid, hostOf, originOf, clampStr, parsePrice, formatMoney, currencyFromText, timeAgo, isCurrencyCode, round2 } from './lib/util.js';
+import { uid, hostOf, originOf, clampStr, parsePrice, formatMoney, currencyFromText, timeAgo, isCurrencyCode, round2, formatDate } from './lib/util.js';
 import { h, clear, inputRow, textareaRow, selectRow, btn, icon, statusLine } from './lib/ui.js';
 import { TEST_MODE } from './lib/flags.js';
 
@@ -374,7 +376,7 @@ function safetyContent() {
     h('h2', { text: 'Sites' }),
     h('p', { text: "Hopcart can't see any site until you click its icon there or allow it. Your browser asks you for each store, and you can remove access anytime in Settings. Every fill is written to the Activity tab, before it starts." }),
     h('h2', { text: 'AI (optional)' }),
-    h('p', { text: "Off by default. If you turn it on, it only suggests questions. It can't click, type, open pages or change your addresses. You can see exactly what's sent before it's sent." })
+    h('p', { text: "Off by default. If you turn it on, it only suggests questions and, if you ask, looks up forwarder prices online. It can't click, type, open pages or change your addresses. You can see exactly what's sent before it's sent." })
   );
 }
 
@@ -626,14 +628,15 @@ function viewCart() {
 // ---------- Plan ----------
 
 function selectedOptionId(q) {
-  if (q.id.startsWith('ship:')) return S.plan.shipTo[q.store] || (S.plan.answers[q.id]?.optionId === 'unsure' ? 'unsure' : '');
+  if (q.id.startsWith('ship:')) return S.plan.shipTo[q.store] || (['unsure', 'need'].includes(S.plan.answers[q.id]?.optionId) ? S.plan.answers[q.id].optionId : '');
   if (q.id.startsWith('billing:')) return S.plan.billing[q.store] || '';
   if (q.id === 'combine') return S.plan.combine || '';
   return S.plan.answers[q.id]?.optionId || '';
 }
 
 function isAnswered(q) {
-  return !!selectedOptionId(q);
+  const sel = selectedOptionId(q);
+  return !!sel && sel !== 'need'; // "I need a forwarder" is only done once you've picked one
 }
 
 function answer(q, optionId) {
@@ -692,11 +695,252 @@ function viewPlan() {
             const change = q.source === 'ai' ? effectText(S, o.effect) : '';
             return h('button', { type: 'button', class: 'btn opt', 'aria-pressed': sel === o.id ? 'true' : 'false', onClick: () => answer(q, o.id) }, o.label, change ? h('span', { class: 'effect', text: change }) : null);
           })
-        )
+        ),
+        q.source === 'rules' && sel === 'need' ? viewPicker(q) : null
       );
     }),
     viewAiBox()
   );
+}
+
+// ---------- Choosing a forwarder (inside the shipping question) ----------
+
+function pickerState(origin) {
+  return (S.plan.picker[origin] ||= {});
+}
+
+function setPicker(origin, patch) {
+  Object.assign(pickerState(origin), patch);
+  persist('plan');
+  render();
+}
+
+function viewPicker(q) {
+  const origin = q.store;
+  const p = pickerState(origin);
+  const ctx = pickerContext(S, origin);
+  if (p.choice) return viewPickedForwarder(q, p, ctx);
+
+  const from = selectRow({ label: 'Store ships from', value: ctx.from, options: countryOptions() });
+  from.input.addEventListener('change', () => setPicker(origin, { from: from.input.value, live: null }));
+  const to = selectRow({ label: 'To', value: ctx.to, options: countryOptions() });
+  to.input.addEventListener('change', async () => {
+    S.settings.country = to.input.value;
+    for (const x of Object.values(S.plan.picker)) x.live = null;
+    await persist('settings', 'plan');
+    render();
+  });
+  const kg = selectRow({ label: 'Rough weight, all together', value: String(ctx.kg), options: WEIGHTS.map((w) => ({ value: String(w), text: `Up to ${w} kg` })), hint: `Hopcart's guess for ${ctx.items} item${ctx.items === 1 ? '' : 's'}. Change it if you know better.` });
+  kg.input.addEventListener('change', () => setPicker(origin, { kg: Number(kg.input.value), live: null }));
+
+  const route = routeFacts(FACTS, ctx.from, ctx.to);
+  const { rows, reason, withShipping } = compareForwarders(route, ctx);
+  const routeName = `${countryName(ctx.from) || 'this country'} to ${countryName(ctx.to) || 'yours'}`;
+  return h(
+    'div',
+    { class: 'picker' },
+    h('h4', { text: 'Pick a package forwarder' }),
+    h('p', { class: 'small muted', text: "It gives you an address in the store's country, receives your package there and ships it on to you." }),
+    grid2(from.row, to.row),
+    kg.row,
+    rows.length
+      ? [
+          rows.map((row, i) => viewForwarderOption(origin, row, i === 0 ? reason : '', ctx)),
+          withShipping ? null : h('p', { class: 'hint', text: `Compared on fees, storage and combining, because not all of them publish a shipping price${countryName(ctx.to) ? ` to ${countryName(ctx.to)}` : ''}. Each site's calculator shows its own.` }),
+          h('p', { class: 'hint', text: `Checked on ${formatDate(route.checkedOn)}. Prices change, so confirm on the forwarder's site. Customs and VAT are extra. Nobody pays to be listed here.` }),
+        ]
+      : h('p', { class: 'small', text: ctx.from && ctx.to ? `Hopcart has no built-in comparison for ${routeName} yet.` : 'Choose both countries to compare.' }),
+    viewLivePrices(origin, p, ctx, route),
+    h('div', { class: 'actions' }, btn('I already have one, or want another', () => setPicker(origin, { choice: { name: '', site: '' } }), { small: true }))
+  );
+}
+
+function factLine(label, text) {
+  return h('div', { class: 'fact' }, h('dt', { text: label }), h('dd', { text: text || 'not published' }));
+}
+
+function sourceLines(list, gaps = []) {
+  return h(
+    'details',
+    { class: 'small' },
+    h('summary', { text: gaps.length ? 'Sources, and what we couldn\'t confirm' : 'Sources' }),
+    h('ul', {}, list.map((s) => h('li', { class: 'addr', text: s }))),
+    gaps.length ? [h('p', { text: 'Not confirmed:' }), h('ul', {}, gaps.map((g) => h('li', { text: g })))] : null
+  );
+}
+
+function viewForwarderOption(origin, { f, plan, fees, rate }, reason, ctx) {
+  const several = ctx.packages > 1;
+  const combining = { true: `yes, ${feeText(plan.combineFee)}`, false: 'no' }[plan.combines] || '';
+  const cost = fees.amount == null ? '' : `${fees.atMost ? 'up to ' : ''}${formatMoney(fees.amount, fees.currency)} fees`;
+  const shipping = rate ? `${formatMoney(rate.amount, rate.currency)} up to ${rate.maxKg} kg with ${rate.service}${rate.days ? `, ${rate.days} days` : ''}` : f.rates.length ? 'price not published for this weight' : 'price not published, use its calculator';
+  return h(
+    'div',
+    { class: `fwd${reason ? ' best' : ''}` },
+    reason ? h('div', { class: 'tag', text: 'Best fit for this cart' }) : null,
+    h('div', { class: 'card-head' }, h('h5', { text: f.name }), h('strong', { class: 'small', text: `${cost}${fees.missing.length ? ' + unknown' : ''}` })),
+    reason ? h('p', { class: 'small', text: reason }) : null,
+    h(
+      'dl',
+      { class: 'facts' },
+      factLine('Plan', `${plan.name}${plan.monthlyFee?.amount ? `, ${formatMoney(plan.monthlyFee.amount, plan.monthlyFee.currency)} a month` : ''}`),
+      factLine('Package fee', feeText(plan.perPackageFee)),
+      several ? factLine('Combining', combining) : null,
+      factLine('Free storage', plan.freeStorageDays == null ? '' : `${plan.freeStorageDays} days`),
+      factLine('Shipping', shipping),
+      factLine('Address in', f.addressIn)
+    ),
+    h('details', { class: 'small' }, h('summary', { text: 'Limits and notes' }), [f.limits, plan.storageNote && `Storage: ${plan.storageNote}`, f.rateNote].filter(Boolean).map((t) => h('p', { text: t }))),
+    sourceLines(f.sources.map((s) => `${s.what}: ${s.url}`), f.unconfirmed),
+    h('div', { class: 'actions' }, btn(`Choose ${f.name}`, () => setPicker(origin, { choice: { name: f.name, site: f.site } }), { kind: reason ? 'primary' : 'secondary', small: true }))
+  );
+}
+
+function viewLivePrices(origin, p, ctx, route) {
+  const ai = S.settings.ai;
+  // Only the official pages behind the built-in list.
+  const pages = [...new Set((route?.forwarders || []).flatMap((f) => f.sources.map((s) => s.url)))].slice(0, 20);
+  const status = liveStatus(ai, pages);
+  const busy = ui.busy === `live:${origin}`;
+  const note = {
+    ok: ai.provider === 'gemini' ? "Gemini reads the official pages listed above, using your key. Sends the two countries, package and item counts, rough weight and total value. Never an address." : "Claude searches the web, using your key. Usually costs a few cents. Sends the two countries, package and item counts, rough weight and total value. Never an address.",
+    off: 'Needs your own Gemini or Claude key.',
+    key: 'Add your API key in Settings first.',
+    offline: "The built-in browser AI can't look things up online. This needs your own Gemini or Claude key.",
+    'no-pages': "Gemini can only re-check forwarders Hopcart already lists, and there are none for this route yet. A Claude key can search the web for any route.",
+  }[status];
+  return h(
+    'div',
+    { class: 'live' },
+    p.live ? viewLiveResults(origin, p.live) : null,
+    h(
+      'div',
+      { class: 'actions' },
+      status === 'ok'
+        ? btn(busy ? 'Checking prices…' : p.live ? 'Check again with AI' : 'Check live prices with AI', () => onCheckLive(origin, ctx, pages), { disabled: !!ui.busy || !ctx.from || !ctx.to })
+        : btn('Set up AI to check live prices', () => { ui.tab = 'settings'; render(); })
+    ),
+    h('p', { class: 'hint', text: note })
+  );
+}
+
+function viewLiveResults(origin, live) {
+  return h(
+    'div',
+    {},
+    h('div', { class: 'tag ai', text: `Found by AI ${timeAgo(live.at)} · double-check on the site` }),
+    live.items.length
+      ? live.items.map((f) =>
+          h(
+            'div',
+            { class: 'fwd' },
+            h('h5', { text: f.name }),
+            h('dl', { class: 'facts' }, factLine('Shipping', f.shipping || 'not found'), factLine('Fees', f.fees || 'not found'), factLine('Free storage', f.storage || 'not found'), factLine('Combines packages', f.combining || 'not found')),
+            sourceLines(f.sources),
+            h('div', { class: 'actions' }, btn(`Choose ${f.name}`, () => setPicker(origin, { choice: { name: f.name, site: f.site || f.sources[0] } }), { small: true }))
+          )
+        )
+      : h('p', { class: 'small', text: "The AI didn't find a forwarder it could back up with a page." })
+  );
+}
+
+function onCheckLive(origin, ctx, pages) {
+  const ai = S.settings.ai;
+  const request = buildLiveRequest(ctx, { provider: ai.provider, pages });
+  const send = () => sendLiveCheck(origin, request);
+  if (ai.confirmEachSend) {
+    ui.overlay = { type: 'ai-preview', request, dataTitle: 'Your shipment', extra: ai.provider === 'gemini' ? 'Gemini may open the pages listed below.' : 'Claude may search the web to answer.', onSend: send };
+    render();
+    return;
+  }
+  send();
+}
+
+/** Called straight from a click, so the browser can show its permission prompt. */
+function sendLiveCheck(origin, request) {
+  const ai = S.settings.ai;
+  withAiAccess(PROVIDERS[ai.provider].host, async () => {
+    ui.busy = `live:${origin}`;
+    render();
+    try {
+      const { forwarders, model } = await askLivePrices(ai, request);
+      // Looked up by origin again: the panel may have reloaded its data meanwhile.
+      pickerState(origin).live = { at: Date.now(), items: forwarders };
+      logActivity(S, 'ai', `Asked ${PROVIDERS[ai.provider].label} (${model}) to check live forwarder prices. Got ${forwarders.length} forwarder${forwarders.length === 1 ? '' : 's'}. No personal details were sent.`, origin);
+      await persist('plan', 'activity');
+    } catch (e) {
+      toast(e?.message || String(e));
+    } finally {
+      ui.busy = '';
+      render();
+    }
+  });
+}
+
+/** Step 2: sign up on its site, then paste the address it gives you. */
+function viewPickedForwarder(q, p, ctx) {
+  const origin = q.store;
+  const { name, site: address } = p.choice;
+  const prefix = `pick.${origin}.`;
+  const label = keepDraft(`${prefix}label`, inputRow({ label: "Forwarder's name", value: name, placeholder: 'e.g. the company that gave you the address', maxlength: 40, hint: "The company's name, not yours." }));
+  const addr = addressInputs({ line1: '', line2: '', city: '', region: '', postal: '', country: ctx.from }, 'Your suite / unit number goes here. Without it the forwarder can\'t match the package to you.', prefix);
+  return h(
+    'div',
+    { class: 'picker' },
+    h('h4', { text: name ? `Use ${name}` : 'Use your own forwarder' }),
+    address
+      ? [
+          h('p', { class: 'small' }, h('strong', { text: '1. Sign up on its site. ' }), 'Hopcart has no links out, so copy this address into a new tab:'),
+          h('div', { class: 'copyrow' }, h('span', { class: 'addr', text: address }), btn('Copy', () => copyText(address), { small: true, title: `Copy ${address}` })),
+          h('p', { class: 'small' }, h('strong', { text: '2. Paste the address it gives you, ' }), 'including your suite number.'),
+        ]
+      : h('p', { class: 'small', text: 'Paste the address it gave you, including your suite number.' }),
+    label.row,
+    addr.rows,
+    h('p', { class: 'hint', text: 'Saved on this computer only. Never sent to an AI.' }),
+    h(
+      'div',
+      { class: 'actions' },
+      btn('Save and use for this store', async () => {
+        const f = saveForwarder('', clampStr(label.input.value, 40), addr.read());
+        if (!f) return;
+        dropDrafts(prefix);
+        delete S.plan.picker[origin];
+        // The question now has this forwarder as an answer: choose it.
+        const now = allQuestions(S).find((x) => x.id === q.id);
+        if (now) applyAnswer(S, now, `fwd:${f.id}`);
+        await persist('forwarders', 'plan', 'activity');
+        render();
+        toast(`Saved. ${hostOf(origin)} now ships to ${f.label}.`);
+      }, { kind: 'primary' }),
+      btn('Back to the list', () => { dropDrafts(prefix); setPicker(origin, { choice: null }); })
+    )
+  );
+}
+
+/** Add or change a forwarder in memory. Returns it, or null (with a message) if something's missing. */
+function saveForwarder(id, name, a) {
+  if (!name || !a.line1 || !a.city || !a.country) {
+    toast('Fill in at least the name, address line 1, city and country.');
+    return null;
+  }
+  let f = S.forwarders.find((x) => x.id === id);
+  if (f) Object.assign(f, a, { label: name });
+  else {
+    f = { id: uid('fwd'), label: name, ...a };
+    S.forwarders.push(f);
+  }
+  logActivity(S, 'settings', `You saved the forwarder "${name}".`);
+  return f;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied.');
+  } catch {
+    toast('Select the text and copy it.');
+  }
 }
 
 function viewAiBox() {
@@ -706,7 +950,7 @@ function viewAiBox() {
       'div',
       { class: 'card soft' },
       h('p', {}, h('strong', { text: 'Want smarter questions?' })),
-      h('p', { class: 'small muted', text: "Turn on an AI in Settings. There are free options (your browser's built-in AI, or a free Gemini key). The AI only suggests questions. It can't do anything on pages." }),
+      h('p', { class: 'small muted', text: "Turn on an AI in Settings. There are free options (your browser's built-in AI, or a free Gemini key). It only suggests questions and, with your own key, checks live forwarder prices. It can't do anything on store pages." }),
       btn('Open AI settings', () => { ui.tab = 'settings'; render(); }, { small: true })
     );
   }
@@ -753,10 +997,11 @@ function viewAiPreview(o) {
     h('h2', { text: `Send this to ${PROVIDERS[p]?.label || 'the AI'}?` }),
     h('p', { class: 'small', text: 'This is the exact text that will be sent, along with your API key. No names, emails, phone numbers or addresses.' }),
     h('h3', { text: 'Instructions for the AI' }),
-    h('pre', { class: 'data', text: o.request.system }),
-    h('h3', { text: 'Your shopping data' }),
-    h('pre', { class: 'data', text: o.request.user }),
-    h('div', { class: 'actions' }, btn('Send', () => { ui.overlay = null; sendToAI(o.request); }, { kind: 'primary' }), btn('Cancel', closeOverlay)),
+    h('pre', { class: 'data', tabindex: '0', role: 'region', 'aria-label': 'Instructions for the AI', text: o.request.system }),
+    o.extra ? h('p', { class: 'small', text: o.extra }) : null,
+    h('h3', { text: o.dataTitle || 'Your shopping data' }),
+    h('pre', { class: 'data', tabindex: '0', role: 'region', 'aria-label': 'Data to send', text: o.request.user }),
+    h('div', { class: 'actions' }, btn('Send', () => { ui.overlay = null; if (o.onSend) o.onSend(); else sendToAI(o.request); }, { kind: 'primary' }), btn('Cancel', closeOverlay)),
     h('p', { class: 'hint', text: 'You can turn off this check in Settings → AI.' })
   );
 }
@@ -792,14 +1037,16 @@ function sendToAI(request = null) {
       render();
     }
   };
-  if (host) {
-    chrome.permissions.request({ origins: [host] }).then(
-      (ok) => (ok ? go() : toast('Hopcart needs your OK to contact the AI service.')),
-      () => toast("Your browser didn't allow that request.")
-    );
-  } else {
-    go();
-  }
+  if (host) withAiAccess(host, go);
+  else go();
+}
+
+/** Must run straight from a click, so the browser can show its permission prompt. */
+function withAiAccess(host, go) {
+  chrome.permissions.request({ origins: [host] }).then(
+    (ok) => (ok ? go() : toast('Hopcart needs your OK to contact the AI service.')),
+    () => toast("Your browser didn't allow that request.")
+  );
 }
 
 // ---------- Checkout ----------
@@ -1428,16 +1675,7 @@ function viewForwarderForm(o) {
       'div',
       { class: 'actions' },
       btn('Save', async () => {
-        const a = addr.read();
-        const name = clampStr(label.input.value, 40);
-        if (!name || !a.line1 || !a.city || !a.country) return toast('Fill in at least the name, address line 1, city and country.');
-        if (f.id) {
-          const i = S.forwarders.findIndex((x) => x.id === f.id);
-          if (i > -1) S.forwarders[i] = { ...S.forwarders[i], label: name, ...a };
-        } else {
-          S.forwarders.push({ id: uid('fwd'), label: name, ...a });
-        }
-        logActivity(S, 'settings', `You saved the forwarder "${name}".`);
+        if (!saveForwarder(f.id, clampStr(label.input.value, 40), addr.read())) return;
         await persist('forwarders', 'activity');
         closeOverlay();
       }, { kind: 'primary' }),
@@ -1552,7 +1790,7 @@ function settingsAI() {
     'div',
     { class: 'card' },
     h('h3', { text: 'AI (optional)' }),
-    h('p', { class: 'hint', text: 'The AI only suggests planning questions. It never sees your name, contact details or addresses, and it cannot click, type or open anything.' }),
+    h('p', { class: 'hint', text: 'The AI suggests planning questions and, with your own Gemini or Claude key, checks live forwarder prices when you ask. It never sees your name, contact details or addresses, and it cannot click, type or open anything.' }),
     cards,
     extra,
     h('div', { class: 'actions' }, btn('Save AI settings', save, { kind: 'primary' }), btn('Test', test)),

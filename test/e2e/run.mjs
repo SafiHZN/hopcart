@@ -139,22 +139,11 @@ try {
   await panel.getByLabel('ZIP / postal code').first().fill('0000000');
   await panel.getByLabel('Country').first().selectOption('IL');
   await panel.getByRole('button', { name: 'Save details' }).click();
-  await panel.getByRole('button', { name: '+ Add forwarder' }).click();
-  await panel.getByLabel('Name').fill('ShipBridge');
-  await panel.getByLabel('Address line 1').fill('1200 Harbor Blvd');
-  await panel.getByLabel('Address line 2').fill('Suite #NL4821');
-  await panel.getByLabel('City').fill('Long Beach');
-  await panel.getByLabel('State / district').fill('CA');
-  await panel.getByLabel('ZIP / postal code').fill('90802');
-  await panel.getByLabel('Country').selectOption('US');
-  await panel.getByRole('button', { name: 'Save', exact: true }).click();
-  await panel.getByText('1200 Harbor Blvd, Suite #NL4821, Long Beach, California, 90802, United States').waitFor();
   await panel.getByLabel('Duty-free limit').fill('75');
   await panel.locator('.card', { hasText: 'Customs and timing' }).getByRole('button', { name: 'Save' }).click();
-  const saved = await panel.evaluate(() => chrome.storage.local.get(['profile', 'home', 'forwarders', 'settings']));
+  const saved = await panel.evaluate(() => chrome.storage.local.get(['profile', 'home', 'settings']));
   assert.equal(saved.profile.email, 'noa.levi@example.com');
   assert.equal(saved.home.country, 'IL');
-  assert.equal(saved.forwarders[0].line2, 'Suite #NL4821');
   assert.equal(saved.settings.dutyFreeLimit, 75);
   assert.equal(saved.settings.country, 'IL');
   ok('settings saved through the UI');
@@ -186,7 +175,74 @@ try {
 
   // Plan.
   await panel.getByRole('tab', { name: /Plan/ }).click();
+  // No forwarder yet: compare, pick and add its address without leaving the question.
+  await panel.getByRole('button', { name: 'No, I need a forwarder' }).click();
+  await panel.getByRole('heading', { name: 'Pick a package forwarder' }).waitFor();
+  assert.equal(await panel.getByLabel('Store ships from').inputValue(), 'US', 'guessed from the dollar prices');
+  assert.equal(await panel.locator('.fwd').count(), 3);
+  assert.match(await panel.locator('.fwd').first().innerText(), /best fit for this cart[\s\S]*FakeFly[\s\S]*No fees for one package/i);
+  await panel.getByText('Needs your own Gemini or Claude key.').waitFor();
+  await panel.screenshot({ path: path.join(SHOTS, 'panel-forwarders.png'), fullPage: true });
+  await a11y('forwarder comparison');
+  await panel.getByLabel('Store ships from').selectOption('GB');
+  await panel.getByText('Hopcart has no built-in comparison for United Kingdom to Israel yet.').waitFor();
+  await panel.getByRole('button', { name: 'I already have one, or want another' }).waitFor();
+  await panel.getByLabel('Store ships from').selectOption('US');
+  await panel.getByRole('button', { name: 'Choose TestBox' }).click();
+  await panel.getByText('testbox.example', { exact: true }).waitFor();
+  assert.equal(await panel.getByLabel("Forwarder's name").inputValue(), 'TestBox');
+  assert.equal(await panel.getByLabel('Country').inputValue(), 'US');
+  assert.equal(await panel.locator('#app a[href]').count(), 0, 'no links out of the panel');
+  await panel.getByLabel('Address line 1').fill('1200 Harbor Blvd');
+  // What you typed is still there after looking at another tab.
+  await panel.getByRole('tab', { name: /Cart/ }).click();
+  await panel.getByRole('tab', { name: /Plan/ }).click();
+  assert.equal(await panel.getByLabel('Address line 1').inputValue(), '1200 Harbor Blvd');
+  await panel.getByRole('button', { name: 'Save and use for this store' }).click(); // city missing: nothing saved
+  assert.deepEqual((await panel.evaluate(() => chrome.storage.local.get('forwarders'))).forwarders || [], []);
+  await panel.getByLabel("Forwarder's name").fill('ShipBridge');
+  await panel.getByLabel('Address line 2').fill('Suite #NL4821');
+  await panel.getByLabel('City').fill('Long Beach');
+  await panel.getByLabel('State / district').fill('CA');
+  await panel.getByLabel('ZIP / postal code').fill('90802');
+  await panel.screenshot({ path: path.join(SHOTS, 'panel-forwarder-address.png'), fullPage: true });
+  await a11y('forwarder address in the plan');
+  await panel.getByRole('button', { name: 'Save and use for this store' }).click();
+  await panel.getByText(/: ships to ShipBridge \(Long Beach, California\)$/).waitFor();
+  assert.equal(await panel.getByRole('button', { name: /No, use ShipBridge/ }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await panel.getByRole('heading', { name: 'Pick a package forwarder' }).count(), 0);
+  ok('no forwarder: compared, picked and added in the plan question itself');
+
+  // Live check with a key: you see exactly what would be sent. Cancelled here, so nothing is.
+  await panel.evaluate(async () => {
+    const { settings, plan } = await chrome.storage.local.get(['settings', 'plan']);
+    settings.ai = { ...settings.ai, provider: 'anthropic', anthropicKey: 'sk-test' };
+    const origin = Object.keys(plan.shipTo)[0];
+    plan.picker = { [origin]: { live: { at: Date.now(), items: [{ name: 'LiveBox', site: 'livebox.example', fees: '$1 per package', storage: '', combining: 'yes', shipping: '$12', sources: ['livebox.example/fees'] }] } } };
+    await chrome.storage.local.set({ settings, plan });
+  });
+  await panel.reload();
+  await panel.getByRole('tab', { name: /Plan/ }).click();
+  await panel.getByRole('button', { name: 'No, compare other forwarders' }).click();
+  await panel.getByText(/Found by AI just now/i).waitFor();
+  await panel.screenshot({ path: path.join(SHOTS, 'panel-forwarders-live.png'), fullPage: true });
+  await a11y('live forwarder prices');
+  await panel.getByRole('button', { name: 'Check again with AI' }).click();
+  await panel.getByRole('heading', { name: /^Send this to Anthropic Claude/ }).waitFor();
+  const preview = await panel.locator('#app').innerText();
+  assert.match(preview, /"storeCountry": "United States"/);
+  for (const t of ['Noa', 'Levi', 'Sampletown', 'Harbor', 'NL4821', 'Vinyl', '127.0.0.1:']) assert.ok(!preview.includes(t), `not sent: ${t}`);
+  await a11y('live check preview');
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+  await panel.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get('settings');
+    settings.ai = { ...settings.ai, provider: 'none', anthropicKey: '' };
+    await chrome.storage.local.set({ settings });
+  });
+  await panel.reload();
+  await panel.getByRole('tab', { name: /Plan/ }).click();
   await panel.getByRole('button', { name: /No, use ShipBridge/ }).click();
+  ok('live price check shows its sources and exactly what it would send, with nothing personal');
   await panel.getByRole('button', { name: "No, I'll handle billing myself" }).click();
   await panel.getByRole('button', { name: 'Separately', exact: true }).click();
   const plan = (await panel.evaluate(() => chrome.storage.local.get('plan'))).plan;

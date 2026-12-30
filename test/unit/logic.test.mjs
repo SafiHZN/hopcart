@@ -50,7 +50,7 @@ test('rules: one ship-to question per store; billing, combine and size questions
   let qs = buildRuleQuestions(s);
   assert.deepEqual(qs.map((q) => q.id), ['ship:https://aurora-records.example', 'size:i2']);
   const ship = qs[0];
-  assert.deepEqual(ship.options.map((o) => o.id), ['home', 'fwd:f1', 'unsure']);
+  assert.deepEqual(ship.options.map((o) => o.id), ['home', 'fwd:f1', 'need', 'unsure']);
   applyAnswer(s, ship, 'fwd:f1');
   assert.equal(s.plan.shipTo['https://aurora-records.example'], 'fwd:f1');
   qs = buildRuleQuestions(s);
