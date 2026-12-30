@@ -25,7 +25,7 @@ It does three things, and only when you press its buttons:
 On any product page, press "Add item". Hopcart reads the name, price and the size or colour you picked, then shows them to you to check before anything is saved. Items from different stores stay together in one list, with a total for each store.
 
 2. A QUICK SHIPPING PLAN
-Hopcart asks a few multiple-choice questions: does the store ship to you or do you need your forwarder, which billing address to offer, whether to combine packages, and how each store's total compares with your country's duty-free limit (which you enter). It works with simple rules on your computer. For smarter questions you can turn on an AI: your browser's built-in on-device AI, Google Gemini with your own key (it has a free tier), or Anthropic Claude with your own key. The AI only suggests questions, and it never sees your name, contact details or addresses.
+Hopcart asks a few multiple-choice questions: does the store ship to you or do you need your forwarder, which billing address to offer, whether to combine packages, and how each store's total compares with your country's duty-free limit (which you enter). It works with simple rules on your computer. For smarter questions you can turn on an AI: your browser's built-in on-device AI, Google Gemini with your own key (it has a free tier), or Anthropic Claude with your own key. If a store doesn't ship to you, Hopcart compares package forwarders in the same place (US to Israel so far) and you add the address there. The AI only suggests questions and, with your own Gemini or Claude key, checks live forwarder prices when you ask. It never sees your name, contact details or addresses.
 
 3. CHECKOUT BOXES FILLED AFTER YOU APPROVE THEM
 On a store's checkout page, press "Fill details on this page". Hopcart lists every box it found and exactly what it would type: name, email, phone and the right address (your home or your forwarder's, including your suite number). Only the boxes you tick are filled, and they get a green outline so you can check them.
@@ -77,8 +77,11 @@ Hopcart helps shoppers buy from online stores that don't ship to their country. 
 **Data usage: tick these types**
 
 - **Personally identifiable information.** Name, email, phone and addresses the user types into Settings. Stored only on their computer and used only to fill checkout boxes they approve. Never sent to the developer or to an AI.
-- **Website content.** Product names, options and prices from pages the user adds, and those stores' web addresses. Stored on their computer. If the user turns on an online AI, these are sent to that provider when they press "Ask AI".
+- **Web history.** Only the links of products the user adds, and the store and time of things done with Hopcart (the Activity tab). Hopcart never records other pages. Google counts web addresses a user interacts with as browsing activity, so tick this. If the user turns on an online AI, the stores' web addresses (not product links) are sent to that provider when they press "Ask AI".
+- **Website content.** Product names, options and prices from pages the user adds. Stored on their computer. If the user turns on an online AI, these are sent to that provider when they press "Ask AI". A live forwarder price check sends only counts, a rough weight, the total value and the two countries.
 - **Authentication information.** The user's own AI API key (optional). Stored on their computer and sent only to that AI provider.
+
+Leave "I do not collect any user data" unticked. Google counts data that stays on the user's computer.
 
 **Certify all three:**
 - I do not sell or transfer user data to third parties, outside of the approved use cases.

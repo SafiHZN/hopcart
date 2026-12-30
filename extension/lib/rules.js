@@ -63,6 +63,8 @@ export function buildRuleQuestions(state) {
     for (const f of state.forwarders) {
       options.push({ id: `fwd:${f.id}`, label: `No, use ${forwarderShortLabel(f)}`, effect: { type: 'ship_to', store: s.origin, value: `fwd:${f.id}` } });
     }
+    // Opens the comparison in this same card (see viewPicker in sidepanel.js).
+    options.push({ id: 'need', label: state.forwarders.length ? 'No, compare other forwarders' : 'No, I need a forwarder', effect: { type: 'ship_to', store: s.origin, value: '' } });
     options.push({ id: 'unsure', label: "Not sure yet, I'll check the store's shipping page", effect: { type: 'ship_to', store: s.origin, value: '' } });
     qs.push({
       id: `ship:${s.origin}`,
@@ -71,7 +73,7 @@ export function buildRuleQuestions(state) {
       text: `Does ${s.name} ship to ${country}?`,
       why: state.forwarders.length
         ? "If it doesn't, Hopcart will fill in your forwarder's address at checkout instead of your home address."
-        : "If it doesn't, add a package forwarder's address in Settings so Hopcart can fill it in at checkout.",
+        : "If it doesn't, a package forwarder can receive it and send it on to you. Choose No to compare a few right here.",
       options,
     });
   }
@@ -193,7 +195,7 @@ export function buildNotes(state) {
     notes.push({ level: 'info', text: `Target date ${formatDate(state.settings.deadline)}. Leave time for the store to ship, the forwarder to receive and send it, and customs.` });
   }
   if (!state.forwarders.length && stores.length) {
-    notes.push({ level: 'info', text: 'No forwarder saved yet. If a store won\'t ship to you, add your forwarder\'s address in Settings.' });
+    notes.push({ level: 'info', text: 'No forwarder saved yet. If a store won\'t ship to you, answer "No, I need a forwarder" below.' });
   }
   return notes;
 }

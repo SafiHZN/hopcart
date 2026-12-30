@@ -31,7 +31,7 @@ a{color:var(--deep)}
 <main>
   <a class="top" href="index.html"><img src="img/icon.png" alt="">Hopcart</a>
   <h1>Privacy policy</h1>
-  <p class="muted">Hopcart browser extension · Effective 22 December 2026</p>
+  <p class="muted">Hopcart browser extension · Effective 30 December 2026</p>
 
   <div class="box"><p><strong>In short:</strong> Hopcart keeps your information on your own computer. It has no server, no accounts, no analytics and no ads. It sends data only where you tell it to: into a store's checkout boxes that you approve, and, if you turn it on, to the AI service you choose, without your name, contact details or addresses.</p></div>
 
@@ -39,8 +39,8 @@ a{color:var(--deep)}
   <p>Only what you give it, saved in your browser's extension storage on your computer and not synced anywhere:</p>
   <ul>
     <li>Your name, email, phone, home address and forwarder addresses, if you enter them in Settings.</li>
-    <li>Items you add (name, options, price, quantity, link and store), your planning answers, and notes about orders you mark as placed.</li>
-    <li>An activity log of what Hopcart did.</li>
+    <li>Items you add (name, options, price, quantity, link and store), your planning answers, and orders you mark as placed (store, items, date, where it ships and the order number if you type it).</li>
+    <li>An activity log of what Hopcart did, when, and on which store.</li>
     <li>An AI API key, only if you add one.</li>
   </ul>
 
@@ -51,9 +51,19 @@ a{color:var(--deep)}
   <ul>
     <li><strong>Into store pages, when you approve it.</strong> Hopcart types your approved contact and address details into the store's checkout boxes. Once they're in its boxes, the store's page can read and save them right away, just as if you had typed them yourself.</li>
     <li><strong>To an AI service, only if you turn one on.</strong> If you choose Google Gemini or Anthropic Claude and press "Ask AI", Hopcart sends that provider, using your key: item names, options, prices and quantities, the stores' web addresses (like store.com), your destination country, duty-free limit, target date, customs note, forwarder names and countries (not their addresses) and your planning answers. It never sends your name, email, phone or any address. The provider's own terms apply: <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>, <a href="https://www.anthropic.com/legal/privacy">Anthropic privacy policy</a>. The built-in browser AI runs on your computer.</li>
+    <li><strong>To the same AI service, when you check live forwarder prices.</strong> Only if you press "Check live prices with AI" with your own Gemini or Claude key. Hopcart sends the store's country and yours, how many packages and items, a rough weight and the total value, plus, for Gemini, the addresses of the forwarders' public pages to read. It never sends item names, stores, your name, contact details or any address. The AI service then searches the web (Claude) or reads those pages (Gemini) itself. The built-in comparison doesn't need this and sends nothing.</li>
     <li><strong>Product data from Shopify stores.</strong> When you press "Add item" on a Shopify store, Hopcart reads that product's public data from the same store.</li>
   </ul>
   <p>Hopcart does not send anything to its developer, and does not sell, rent or share your information with anyone.</p>
+
+  <h2>Limited use</h2>
+  <p>Hopcart's use of information received from Google APIs will adhere to the <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Chrome Web Store User Data Policy</a>, including the Limited Use requirements. In practice:</p>
+  <ul>
+    <li>Your data is used only for the features described here: your list, your plan and the boxes you approve.</li>
+    <li>It goes only to the store page or the AI service you choose, when you press the button.</li>
+    <li>It is never used for ads, sold, or used to judge credit or lending.</li>
+    <li>No one at Hopcart can read it, because it is never sent to us.</li>
+  </ul>
 
   <h2>Permissions</h2>
   <ul>
