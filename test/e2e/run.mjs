@@ -124,7 +124,20 @@ try {
   await panel.getByRole('heading', { name: 'What Hopcart saves' }).waitFor();
   await panel.getByText('https://safihzn.github.io/hopcart/privacy.html').waitFor();
   await a11y('onboarding');
-  assert.deepEqual(await panel.evaluate(() => chrome.storage.local.get(null)), {}, 'nothing is saved before you agree');
+  await panel.getByText(/"Ask AI" or "Check live prices with AI"/).waitFor();
+  const nothingSaved = async () => assert.deepEqual(await panel.evaluate(() => chrome.storage.local.get(null)), {}, 'nothing is saved before you agree');
+  await nothingSaved();
+  // Not agreeing: leaving, coming back and the right-click menu don't get past it.
+  await panel.reload();
+  await panel.getByRole('heading', { name: 'Before you start' }).waitFor();
+  await panel.evaluate(async (tabId) => {
+    const { windowId } = await chrome.tabs.get(tabId);
+    await chrome.storage.session.set({ invoked: { tabId, windowId, intent: 'add', at: Date.now() } });
+  }, storeTabId);
+  await panel.waitForFunction(async () => (await chrome.storage.session.get('invoked')).invoked?.handled);
+  assert.equal(await panel.getByRole('tab').count(), 0, 'no tabs before you agree');
+  assert.equal(await panel.getByRole('heading', { name: 'Check this item' }).count(), 0);
+  await nothingSaved();
   await panel.getByRole('button', { name: 'I agree. Set up my details' }).click();
   ok('onboarding shows the never-do list and what is saved, and saves nothing until you agree');
 

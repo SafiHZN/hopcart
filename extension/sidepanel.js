@@ -404,7 +404,7 @@ function dataContent() {
       'ul',
       { class: 'plain' },
       statusLine('info', 'To a store: only the values you tick, typed into its checkout boxes.'),
-      statusLine('info', "To an online AI: only if you turn one on and press \"Ask AI\". It gets your items, their stores and your planning details, never your name, contact details or addresses."),
+      statusLine('info', 'To an online AI: only if you turn one on and press "Ask AI" or "Check live prices with AI". For questions, it gets your items, their stores and your planning details. For a forwarder price check, it gets the two countries, package and item counts, rough weight and total value. Never your name, contact details or addresses.'),
       statusLine('ok', "To Hopcart's makers: nothing.")
     ),
     h('p', { class: 'small', text: `You can see or delete all of it in Settings. Privacy policy: ${PRIVACY_URL}` })

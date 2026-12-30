@@ -25,14 +25,8 @@ chrome.runtime.onInstalled.addListener(setUp);
 chrome.runtime.onStartup.addListener(setUp);
 
 function remember(tab, intent) {
-  let origin = null;
-  try {
-    const u = new URL(tab.url || '');
-    if (u.protocol === 'https:' || u.protocol === 'http:') origin = u.origin;
-  } catch {
-    /* not a web page */
-  }
-  chrome.storage.session.set({ invoked: { tabId: tab.id, windowId: tab.windowId, origin, intent, at: Date.now() } }).catch(() => {});
+  // Only which tab, never its address: this can run before you've agreed to anything.
+  chrome.storage.session.set({ invoked: { tabId: tab.id, windowId: tab.windowId, intent, at: Date.now() } }).catch(() => {});
 }
 
 chrome.action.onClicked.addListener((tab) => {
